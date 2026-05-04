@@ -1,0 +1,9 @@
+numpy>=1.26
+pillow>=10.0
+scikit-image>=0.22
+scikit-learn>=1.4
+opencv-python-headless>=4.9
+pandas>=2.2
+streamlit>=1.34
+numba>=0.60
+flask>=3.1

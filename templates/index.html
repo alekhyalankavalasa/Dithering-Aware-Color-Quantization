@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAQC Image Quantization Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#hero" aria-label="DAQC Image Quantization Lab">
+        <span class="brand-mark">DQ</span>
+        <span>
+          <strong>DAQC Lab</strong>
+          <small>Dithering-aware colour quantization</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Page navigation">
+        <a href="#methods">Methods</a>
+        <a href="#results">Results</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#downloads">Downloads</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Research-grade image processing demo</div>
+          <h1>Compare quantization, dithering, and the proposed DAQC output in one clean workspace.</h1>
+          <p>
+            Upload a photo and the system generates four outputs: original, colour-quantized,
+            normally dithered, and the proposed dithering-aware result with palettes, losses, and downloads.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#workspace">Start comparison</a>
+            <a class="button secondary" href="#methods">Understand methods</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Project highlights">
+          <div class="panel-row">
+            <span>Output views</span>
+            <strong>4</strong>
+          </div>
+          <div class="panel-row">
+            <span>Metrics</span>
+            <strong>6</strong>
+          </div>
+          <div class="panel-row">
+            <span>Palette display</span>
+            <strong>Yes</strong>
+          </div>
+          <div class="panel-row">
+            <span>Download</span>
+            <strong>PNG + ZIP</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" id="workspace">
+        <form class="control-panel" id="processForm">
+          <div class="section-heading tight">
+            <span>Input and Controls</span>
+            <small>Use defaults for a balanced demo.</small>
+          </div>
+
+          <label class="dropzone" id="dropzone">
+            <input id="imageInput" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" required>
+            <span class="drop-title">Upload photo</span>
+            <span class="drop-subtitle" id="fileName">PNG, JPG, WEBP, or BMP up to 200MB</span>
+            <span class="drop-button">Choose image</span>
+          </label>
+
+          <div class="slider-grid">
+            <label class="range-control">
+              <span>Palette colours <b id="coloursValue">32</b></span>
+              <input type="range" name="colours" min="4" max="128" value="32" step="4">
+            </label>
+            <label class="range-control">
+              <span>Processing size <b id="maxSideValue">640 px</b></span>
+              <input type="range" name="max_side" min="256" max="1024" value="640" step="64">
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced DAQC controls</summary>
+            <div class="advanced-grid">
+              <label class="range-control">
+                <span>Palette refinement <b id="paletteRoundsValue">2</b></span>
+                <input type="range" name="palette_rounds" min="0" max="4" value="2" step="1">
+              </label>
+              <label class="range-control">
+                <span>Diffusion strength <b id="diffusionStrengthValue">0.90</b></span>
+                <input type="range" name="diffusion_strength" min="0.55" max="1" value="0.9" step="0.01">
+              </label>
+              <label class="range-control">
+                <span>Edge protection <b id="edgeGuardValue">0.36</b></span>
+                <input type="range" name="edge_guard" min="0" max="0.75" value="0.36" step="0.01">
+              </label>
+              <label class="range-control">
+                <span>Blue-noise dither <b id="blueNoiseValue">0.55</b></span>
+                <input type="range" name="blue_noise" min="0" max="1.6" value="0.55" step="0.05">
+              </label>
+              <label class="range-control">
+                <span>Residual compensation <b id="residualValue">0.34</b></span>
+                <input type="range" name="residual_compensation" min="0" max="0.8" value="0.34" step="0.01">
+              </label>
+              <label class="number-control">
+                <span>Seed</span>
+                <input type="number" name="seed" min="0" max="9999" value="19">
+              </label>
+            </div>
+          </details>
+
+          <button class="button primary full" type="submit">Run DAQC comparison</button>
+          <p class="hint">Lower loss and DeltaE00 are better. Higher PSNR and SSIM are better.</p>
+        </form>
+
+        <aside class="status-panel" id="statusPanel">
+          <div class="status-card">
+            <span class="status-label">Current state</span>
+            <strong id="statusTitle">Waiting for image</strong>
+            <p id="statusText">Upload a photo and press the run button. Results will appear below with palettes and download buttons.</p>
+          </div>
+          <div class="mini-guide">
+            <span>Recommended start</span>
+            <strong>32 colours · 640 px</strong>
+            <p>Good balance between speed, visible palette limitation, and paper-demo quality.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section id="methods">
+        <div class="section-heading">
+          <span>Which Output Is Which?</span>
+          <small>Clear labels for presentation and paper screenshots.</small>
+        </div>
+        <div class="method-grid">
+          {% for name, method in methods.items() %}
+          <article class="method-card {{ method.key }}">
+            <div class="method-top">
+              <span class="method-number">{{ method.number }}</span>
+              <span class="pill">{{ method.badge }}</span>
+            </div>
+            <h2>{{ method.title }}</h2>
+            <h3>{{ method.short }}</h3>
+            <p>{{ method.detail }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="section-heading">
+          <span>Metric Dashboard</span>
+          <small>Fast summary of whether DAQC beat the baselines.</small>
+        </div>
+        <div class="metric-strip" id="metricStrip"></div>
+        <div class="chart-panel">
+          <div class="chart-head">
+            <strong>Loss comparison</strong>
+            <span>Shorter bars are better</span>
+          </div>
+          <div id="lossChart" class="loss-chart"></div>
+        </div>
+      </section>
+
+      <section id="results" class="hidden">
+        <div class="section-heading">
+          <span>Side-by-side Results</span>
+          <small>Images, palette swatches, metrics, and per-output downloads.</small>
+        </div>
+        <div class="result-grid" id="resultGrid"></div>
+      </section>
+
+      <section id="inspector" class="hidden">
+        <div class="section-heading">
+          <span>Single Method Inspector</span>
+          <small>Use this for clearer screenshots in your report or presentation.</small>
+        </div>
+        <div class="inspect-tabs" id="inspectTabs"></div>
+        <div class="inspector-layout" id="inspectorLayout"></div>
+      </section>
+
+      <section id="downloads" class="hidden">
+        <div class="section-heading">
+          <span>Downloads</span>
+          <small>Export individual PNG files or all processed outputs together.</small>
+        </div>
+        <div class="download-grid" id="downloadGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="loading hidden" id="loading">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <strong>Processing image</strong>
+      <p>Building palettes, running dithering, and calculating metrics. First run may compile fast kernels.</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
